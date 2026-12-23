@@ -21,37 +21,61 @@ export default function Navbar() {
     useEffect(() => {
         setMounted(true);
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting && entry.intersectionRatio > 0.3) {
-                        setActiveSection(entry.target.id);
-                    }
-                });
-            },
-            {
-                rootMargin: "-20% 0px -20% 0px",
-                threshold: [0.1, 0.3, 0.5]
+        const sectionIds = ["hero", ...navLinks.map((link) => link.href.substring(1)), "contact"];
+        let ticking = false;
+
+        const updateActiveSection = () => {
+            ticking = false;
+            const sections = sectionIds
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+
+            if (sections.length === 0) return;
+
+            // Near bottom of page, highlight the last section (contact)
+            const atBottom =
+                window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+            if (atBottom) {
+                setActiveSection(sections[sections.length - 1].id);
+                return;
             }
-        );
 
-        navLinks.forEach((link) => {
-            const el = document.getElementById(link.href.substring(1));
-            if (el) observer.observe(el);
-        });
+            // Use a probe line ~30% down the viewport (below the fixed 80px navbar)
+            const probeY = Math.max(120, window.innerHeight * 0.3);
+            let current = sections[0].id;
 
-        const heroEl = document.getElementById("hero");
-        if (heroEl) observer.observe(heroEl);
+            for (const section of sections) {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= probeY) {
+                    current = section.id;
+                }
+            }
 
-        const contactEl = document.getElementById("contact");
-        if (contactEl) observer.observe(contactEl);
+            setActiveSection(current);
+        };
 
-        return () => observer.disconnect();
+        const onScrollOrResize = () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(updateActiveSection);
+            }
+        };
+
+        updateActiveSection();
+        window.addEventListener("scroll", onScrollOrResize, { passive: true });
+        window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+        return () => {
+            window.removeEventListener("scroll", onScrollOrResize);
+            window.removeEventListener("resize", onScrollOrResize);
+        };
     }, []);
 
     const scrollTo = (href) => {
         setIsOpen(false);
-        const el = document.querySelector(href);
+        const id = href.substring(1);
+        setActiveSection(id);
+        const el = document.getElementById(id);
         if (el) el.scrollIntoView({ behavior: "smooth" });
     };
 
