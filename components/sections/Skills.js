@@ -37,7 +37,7 @@ export default function Skills({ skills }) {
 
     return (
         <section id="skills" ref={sectionRef} className="py-24 relative overflow-hidden z-10 w-full min-h-screen flex items-center bg-[var(--color-surface)]">
-            <div className="w-full px-6 md:px-10 lg:px-12 relative z-10">
+            <div className="max-w-[1400px] mx-auto px-6 relative z-10 w-full">
                 <h2 className="text-5xl md:text-7xl font-[var(--font-heading)] font-black text-[var(--color-text-primary)] leading-[1.1] mb-20 text-center">
                     My <span className="text-[var(--color-secondary)]">Arsenal</span>
                 </h2>

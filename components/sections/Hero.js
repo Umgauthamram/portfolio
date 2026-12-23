@@ -28,11 +28,11 @@ export default function Hero({ personalInfo }) {
         : "bg-white/60 border-black/10 text-[#27272a]";
 
     return (
-        <section id="hero" className={`relative w-full min-h-screen flex items-center justify-center overflow-hidden transition-colors duration-500 py-32 px-6 md:px-10 lg:px-12 ${bgClass}`}>
+        <section id="hero" className={`relative w-full min-h-screen flex items-center justify-center overflow-hidden transition-colors duration-500 py-32 px-6 ${bgClass}`}>
             {/* Absolute Background Elements */}
             <GLSLHills color={hillColor} />
 
-            <div className="relative z-10 w-full text-center flex flex-col items-center gap-8 mt-10">
+            <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center gap-8 w-full mt-10">
                 
                 {/* Top Section: Catchy Headers */}
                 <div className={`neo-badge shadow-none ${badgeBorderClass}`}>

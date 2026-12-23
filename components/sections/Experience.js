@@ -44,7 +44,7 @@ export default function Experience({ workExperience }) {
     }, []);
 
     return (
-        <section id="experience" className="py-24 w-full px-6 md:px-10 lg:px-12 relative z-10 overflow-hidden">
+        <section id="experience" className="py-24 max-w-[1400px] mx-auto px-6 relative z-10 overflow-hidden">
             {/* Background Animation covering the whole section */}
             <div className="absolute inset-0 z-0 opacity-50">
                 <BackgroundPaths />
@@ -56,7 +56,7 @@ export default function Experience({ workExperience }) {
                     <span className="text-[var(--color-primary)]">EXPERIENCE</span>
                 </h2>
 
-                <div ref={containerRef} className="flex flex-col items-center justify-center w-full">
+                <div ref={containerRef} className="flex flex-col items-center justify-center max-w-6xl mx-auto">
                     {/* Centered Experience Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
                         {workExperience.map((exp, idx) => (

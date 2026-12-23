@@ -42,25 +42,25 @@ export default function About({ personalInfo }) {
     }, []);
 
     return (
-        <section id="about" ref={sectionRef} className="pb-24 w-full px-6 md:px-10 lg:px-12 relative z-10 -mt-24 lg:-mt-40">
+        <section id="about" ref={sectionRef} className="pb-24 max-w-[1400px] mx-auto px-6 relative z-10 -mt-24 lg:-mt-40">
 
             {/* Stat Cards Row Overlapping Hero */}
-            <div className="stats-container grid grid-cols-1 md:grid-cols-3 gap-6 w-full mb-32 z-20 relative">
+            <div className="stats-container grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl mx-auto mb-32 z-20 relative">
                 <StatCard count="5+" label="Production Projects" icon="🚀" />
                 <StatCard count="3+" label="Hackathons Participated" icon="🏆" />
                 <StatCard count="10+" label="Events Participated" icon="🎫" />
             </div>
 
-            <div className="about-title text-center w-full mb-24 cursor-default">
+            <div className="about-title text-center max-w-5xl mx-auto mb-24 cursor-default">
                 <h2 className="text-5xl md:text-7xl lg:text-8xl font-[var(--font-heading)] font-black text-[var(--color-text-primary)] leading-[1.1] mb-8">
                     You don't need more developers. <br /> You need the <span className="text-[var(--color-primary)]">right one.</span>
                 </h2>
-                <p className="text-[var(--color-text-muted)] text-xl md:text-2xl font-bold max-w-4xl mx-auto leading-relaxed">
+                <p className="text-[var(--color-text-muted)] text-xl md:text-2xl font-bold max-w-3xl mx-auto leading-relaxed">
                     Bridging the gap between beautiful Web2 interfaces and trustless Web3 ecosystems with production-grade architectures.
                 </p>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-8 items-center justify-center w-full">
+            <div className="flex flex-col md:flex-row gap-8 items-center justify-center max-w-6xl mx-auto">
                 {/* Terminal Card */}
                 <div className="w-full relative group">
                     <div className="neo-card overflow-hidden w-full relative z-10 transition-transform duration-500 hover:scale-[1.02]">
