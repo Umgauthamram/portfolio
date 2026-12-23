@@ -1,13 +1,22 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ExternalLink, Github } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Github } from "lucide-react";
+
+const FEATURED_IDS = ["veeshree", "sandbench", "ballot"];
 
 export default function Projects({ projects }) {
     const sectionRef = useRef(null);
     const containerRef = useRef(null);
+    const [showAll, setShowAll] = useState(false);
+
+    const featuredProjects = FEATURED_IDS
+        .map((id) => projects.find((project) => project.id === id))
+        .filter(Boolean);
+    const otherProjects = projects.filter((project) => !FEATURED_IDS.includes(project.id));
+    const visibleProjects = showAll ? [...featuredProjects, ...otherProjects] : featuredProjects;
 
     useEffect(() => {
         gsap.registerPlugin(ScrollTrigger);
@@ -27,7 +36,7 @@ export default function Projects({ projects }) {
         );
 
         // Animate cards staggering in
-        const cards = gsap.utils.toArray('.project-card');
+        const cards = gsap.utils.toArray('.project-card-featured');
         gsap.fromTo(cards,
             { y: 50, opacity: 0 },
             {
@@ -44,6 +53,22 @@ export default function Projects({ projects }) {
         );
 
     }, []);
+
+    useEffect(() => {
+        if (!showAll) return;
+        const extraCards = gsap.utils.toArray('.project-card-extra');
+        gsap.fromTo(extraCards,
+            { y: 24, opacity: 0 },
+            {
+                y: 0,
+                opacity: 1,
+                stagger: 0.05,
+                duration: 0.4,
+                ease: "power2.out",
+                clearProps: "transform",
+            }
+        );
+    }, [showAll]);
 
     // Helper for tag colors (exact hex codes for inline styles)
     const getTagColor = (tag) => {
@@ -68,55 +93,81 @@ export default function Projects({ projects }) {
             </h2>
 
             <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-                {projects.map((project) => (
-                    <div
-                        key={project.id}
-                        className="project-card flex flex-col justify-between h-full bg-[var(--color-surface)] border-4 border-[var(--color-border)] rounded-2xl p-6 shadow-[8px_8px_0_var(--color-shadow)] hover:-translate-y-2 hover:shadow-[12px_12px_0_var(--color-shadow)] transition-all duration-300"
-                    >
-                        <div>
-                            {/* Header Section */}
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="text-[var(--color-primary)] font-[var(--font-code)] text-sm font-bold uppercase tracking-widest bg-[var(--color-primary)]/10 px-3 py-1 rounded w-fit border border-[var(--color-primary)]">
-                                    {project.filter}
+                {visibleProjects.map((project) => {
+                    const isFeatured = FEATURED_IDS.includes(project.id);
+                    return (
+                        <div
+                            key={project.id}
+                            className={`project-card ${isFeatured ? "project-card-featured" : "project-card-extra"} flex flex-col justify-between h-full bg-[var(--color-surface)] border-4 border-[var(--color-border)] rounded-2xl p-6 shadow-[8px_8px_0_var(--color-shadow)] hover:-translate-y-2 hover:shadow-[12px_12px_0_var(--color-shadow)] transition-all duration-300`}
+                        >
+                            <div>
+                                {/* Header Section */}
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="text-[var(--color-primary)] font-[var(--font-code)] text-sm font-bold uppercase tracking-widest bg-[var(--color-primary)]/10 px-3 py-1 rounded w-fit border border-[var(--color-primary)]">
+                                        {project.filter}
+                                    </div>
+                                    <div className="flex gap-4">
+                                        {project.github && (
+                                            <a href={project.github} target="_blank" rel="noreferrer" className="text-[var(--color-text-primary)] hover:text-[var(--color-secondary)] transition-colors">
+                                                <Github size={24} />
+                                            </a>
+                                        )}
+                                        {project.live && (
+                                            <a href={project.live} target="_blank" rel="noreferrer" className="text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors">
+                                                <ExternalLink size={24} />
+                                            </a>
+                                        )}
+                                    </div>
                                 </div>
-                                <div className="flex gap-4">
-                                    {project.github && (
-                                        <a href={project.github} target="_blank" rel="noreferrer" className="text-[var(--color-text-primary)] hover:text-[var(--color-secondary)] transition-colors">
-                                            <Github size={24} />
-                                        </a>
-                                    )}
-                                    {project.live && (
-                                        <a href={project.live} target="_blank" rel="noreferrer" className="text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors">
-                                            <ExternalLink size={24} />
-                                        </a>
-                                    )}
-                                </div>
+
+                                {/* Title & Description */}
+                                <h3 className="text-2xl font-[var(--font-heading)] font-black text-[var(--color-text-primary)] mb-3 leading-tight">
+                                    {project.name}
+                                </h3>
+                                <p className="text-[var(--color-text-muted)] font-medium mb-6 leading-relaxed">
+                                    {project.description}
+                                </p>
                             </div>
 
-                            {/* Title & Description */}
-                            <h3 className="text-2xl font-[var(--font-heading)] font-black text-[var(--color-text-primary)] mb-3 leading-tight">
-                                {project.name}
-                            </h3>
-                            <p className="text-[var(--color-text-muted)] font-medium mb-6 leading-relaxed">
-                                {project.description}
-                            </p>
+                            {/* Tech Stack Tags (Always forced to bottom securely via flex) */}
+                            <div className="flex flex-wrap gap-2 mt-auto pt-4 border-t-2 border-[var(--color-border)] border-dashed">
+                                {project.tags.map(tag => (
+                                    <span
+                                        key={tag}
+                                        className="text-xs font-[var(--font-code)] font-bold text-white px-2 py-1 rounded shadow-[2px_2px_0_var(--color-border)] border-2 border-[var(--color-border)]"
+                                        style={{ backgroundColor: getTagColor(tag) }}
+                                    >
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
                         </div>
-
-                        {/* Tech Stack Tags (Always forced to bottom securely via flex) */}
-                        <div className="flex flex-wrap gap-2 mt-auto pt-4 border-t-2 border-[var(--color-border)] border-dashed">
-                            {project.tags.map(tag => (
-                                <span
-                                    key={tag}
-                                    className="text-xs font-[var(--font-code)] font-bold text-white px-2 py-1 rounded shadow-[2px_2px_0_var(--color-border)] border-2 border-[var(--color-border)]"
-                                    style={{ backgroundColor: getTagColor(tag) }}
-                                >
-                                    {tag}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
+
+            {otherProjects.length > 0 && (
+                <div className="mt-14 flex justify-center">
+                    <button
+                        type="button"
+                        onClick={() => setShowAll((prev) => !prev)}
+                        className="neo-btn px-8 py-4 text-lg inline-flex items-center gap-2 cursor-pointer"
+                        aria-expanded={showAll}
+                    >
+                        {showAll ? (
+                            <>
+                                Show Less
+                                <ChevronUp size={20} />
+                            </>
+                        ) : (
+                            <>
+                                See More ({otherProjects.length})
+                                <ChevronDown size={20} />
+                            </>
+                        )}
+                    </button>
+                </div>
+            )}
         </section>
     );
 }

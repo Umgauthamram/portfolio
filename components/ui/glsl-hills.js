@@ -1,12 +1,76 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+
+function isWebGLAvailable() {
+    try {
+        const testCanvas = document.createElement("canvas");
+        return Boolean(
+            window.WebGLRenderingContext &&
+                (testCanvas.getContext("webgl2") ||
+                    testCanvas.getContext("webgl") ||
+                    testCanvas.getContext("experimental-webgl"))
+        );
+    } catch {
+        return false;
+    }
+}
+
+function StaticHillsFallback({ width, height, color }) {
+    return (
+        <div
+            style={{ width, height }}
+            className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
+            aria-hidden="true"
+        >
+            <div
+                className="absolute inset-x-0 bottom-[-10%] h-[70%] opacity-25 blur-3xl"
+                style={{
+                    background: `radial-gradient(ellipse at 50% 100%, ${color}, transparent 70%)`,
+                }}
+            />
+            <svg
+                className="absolute inset-0 w-full h-full opacity-25"
+                viewBox="0 0 1440 900"
+                preserveAspectRatio="none"
+                fill="none"
+            >
+                {Array.from({ length: 12 }).map((_, i) => {
+                    const yBase = 500 + i * 32;
+                    const curve = 140 - i * 10;
+                    return (
+                        <path
+                            key={i}
+                            d={`M0 ${yBase} Q 360 ${yBase - curve}, 720 ${yBase - curve * 0.35} T 1440 ${yBase}`}
+                            stroke={color}
+                            strokeWidth="1.25"
+                            strokeOpacity={0.6 - i * 0.03}
+                        />
+                    );
+                })}
+                {Array.from({ length: 15 }).map((_, i) => {
+                    const x = i * 103;
+                    return (
+                        <path
+                            key={`v-${i}`}
+                            d={`M${x} 900 L${720 + (x - 720) * 0.4} 420`}
+                            stroke={color}
+                            strokeWidth="0.75"
+                            strokeOpacity="0.22"
+                        />
+                    );
+                })}
+            </svg>
+        </div>
+    );
+}
 
 const GLSLHills = ({ width = "100%", height = "100%", cameraZ = 125, planeSize = 256, speed = 0.5, color = "#a78bfa" }) => {
     const canvasRef = useRef(null);
     const containerRef = useRef(null);
     const planeRef = useRef(null);
+    const [webglSupported, setWebglSupported] = useState(true);
 
     // Update color uniform when color prop changes
     useEffect(() => {
@@ -16,12 +80,21 @@ const GLSLHills = ({ width = "100%", height = "100%", cameraZ = 125, planeSize =
     }, [color]);
 
     useEffect(() => {
+        if (!webglSupported) return;
+
+        if (!isWebGLAvailable()) {
+            setWebglSupported(false);
+            return;
+        }
+
         let renderer;
         let scene;
         let camera;
         let clock;
         let plane;
         let animationFrameId;
+        let resizeObserver;
+        let handleContextLost;
 
         // Plane class
         class Plane {
@@ -170,15 +243,29 @@ const GLSLHills = ({ width = "100%", height = "100%", cameraZ = 125, planeSize =
         }
 
         const container = containerRef.current;
-        if (!container) return;
+        const canvas = canvasRef.current;
+        if (!container || !canvas) return;
 
-        let widthVal = container.clientWidth;
-        let heightVal = container.clientHeight;
+        let widthVal = container.clientWidth || window.innerWidth;
+        let heightVal = container.clientHeight || window.innerHeight;
 
-        renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, antialias: true, alpha: true });
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        } catch {
+            setWebglSupported(false);
+            return;
+        }
+
+        handleContextLost = (event) => {
+            event.preventDefault();
+            cancelAnimationFrame(animationFrameId);
+            setWebglSupported(false);
+        };
+        canvas.addEventListener("webglcontextlost", handleContextLost, false);
+
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(45, widthVal / heightVal, 1, 10000);
+        camera = new THREE.PerspectiveCamera(45, widthVal / Math.max(heightVal, 1), 1, 10000);
         clock = new THREE.Clock();
         plane = new Plane();
         planeRef.current = plane;
@@ -187,6 +274,7 @@ const GLSLHills = ({ width = "100%", height = "100%", cameraZ = 125, planeSize =
             if (!containerRef.current) return;
             const w = containerRef.current.clientWidth;
             const h = containerRef.current.clientHeight;
+            if (!w || !h) return;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
@@ -202,33 +290,37 @@ const GLSLHills = ({ width = "100%", height = "100%", cameraZ = 125, planeSize =
             animationFrameId = requestAnimationFrame(renderLoop);
         };
 
-        const init = () => {
-            renderer.setSize(widthVal, heightVal);
-            renderer.setClearColor(0x000000, 0);
-            camera.position.set(0, 16, cameraZ);
-            camera.lookAt(new THREE.Vector3(0, 28, 0));
-            scene.add(plane.mesh);
+        renderer.setSize(widthVal, heightVal);
+        renderer.setClearColor(0x000000, 0);
+        camera.position.set(0, 16, cameraZ);
+        camera.lookAt(new THREE.Vector3(0, 28, 0));
+        scene.add(plane.mesh);
 
-            const resizeObserver = new ResizeObserver(() => {
-                resize();
-            });
-            resizeObserver.observe(container);
+        resizeObserver = new ResizeObserver(() => {
+            resize();
+        });
+        resizeObserver.observe(container);
 
-            renderLoop();
-
-            return () => {
-                resizeObserver.disconnect();
-            };
-        };
-
-        const cleanupResize = init();
+        renderLoop();
 
         return () => {
             cancelAnimationFrame(animationFrameId);
-            cleanupResize();
+            if (handleContextLost) {
+                canvas.removeEventListener("webglcontextlost", handleContextLost);
+            }
+            if (resizeObserver) resizeObserver.disconnect();
+            if (plane?.mesh) {
+                plane.mesh.geometry?.dispose();
+                plane.mesh.material?.dispose();
+            }
+            planeRef.current = null;
             if (renderer) renderer.dispose();
         };
-    }, [cameraZ, planeSize, speed]);
+    }, [cameraZ, planeSize, speed, webglSupported]);
+
+    if (!webglSupported) {
+        return <StaticHillsFallback width={width} height={height} color={color} />;
+    }
 
     return (
         <div ref={containerRef} style={{ width, height }} className="absolute inset-0 pointer-events-none z-0">
