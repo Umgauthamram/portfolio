@@ -52,7 +52,7 @@ export default function Achievements({ achievements }) {
                 href={ach.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`achievement-card w-full max-w-[380px] h-[300px] ${bgColor} border-4 border-[var(--color-border)] shadow-[8px_8px_0_var(--color-shadow)] p-8 rounded-[2rem] transition-all duration-300 flex flex-col items-start justify-center text-left group cursor-pointer hover:-translate-y-2 hover:shadow-[12px_12px_0_var(--color-shadow)]`}
+                className={`achievement-card w-full h-[300px] ${bgColor} border-4 border-[var(--color-border)] shadow-[8px_8px_0_var(--color-shadow)] p-8 rounded-[2rem] transition-all duration-300 flex flex-col items-start justify-center text-left group cursor-pointer hover:-translate-y-2 hover:shadow-[12px_12px_0_var(--color-shadow)]`}
             >
                 <div className="flex justify-between w-full">
                     <div className="text-5xl mb-4 bg-white/20 p-3 rounded-2xl border-4 border-black/10 group-hover:scale-110 transition-transform">{ach.icon}</div>
@@ -66,7 +66,7 @@ export default function Achievements({ achievements }) {
         ) : (
             <div
                 key={ach.id}
-                className={`achievement-card w-full max-w-[380px] h-[300px] ${bgColor} border-4 border-[var(--color-border)] shadow-[8px_8px_0_var(--color-shadow)] p-8 rounded-[2rem] transition-all duration-300 flex flex-col items-start justify-center text-left group hover:-translate-y-2 hover:shadow-[12px_12px_0_var(--color-shadow)]`}
+                className={`achievement-card w-full h-[300px] ${bgColor} border-4 border-[var(--color-border)] shadow-[8px_8px_0_var(--color-shadow)] p-8 rounded-[2rem] transition-all duration-300 flex flex-col items-start justify-center text-left group hover:-translate-y-2 hover:shadow-[12px_12px_0_var(--color-shadow)]`}
             >
                 <div className="text-5xl mb-4 bg-white/20 p-3 rounded-2xl border-4 border-black/10 group-hover:scale-110 transition-transform">{ach.icon}</div>
                 <h3 className="text-xl lg:text-2xl font-[var(--font-heading)] font-black text-black mb-3 leading-tight">{ach.title}</h3>
@@ -84,7 +84,7 @@ export default function Achievements({ achievements }) {
             {/* Interactive GridPulse Background */}
             <GridPulse />
 
-            <div className="max-w-[1400px] mx-auto px-6 text-center relative z-10">
+            <div className="w-full px-6 md:px-10 lg:px-12 text-center relative z-10">
                 <h2
                     data-grid-avoid
                     className="text-5xl md:text-7xl font-[var(--font-heading)] font-black mb-16 text-[var(--color-text-primary)] tracking-tight drop-shadow-md"
@@ -93,7 +93,7 @@ export default function Achievements({ achievements }) {
                 </h2>
 
                 {/* Achievements Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl mx-auto justify-center justify-items-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full justify-center justify-items-stretch">
                     {sortedAchievements.map((ach, idx) => renderCard(ach, idx))}
                 </div>
             </div>

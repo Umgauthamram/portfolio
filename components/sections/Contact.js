@@ -58,7 +58,7 @@ export default function Contact({ personalInfo }) {
 
     return (
         <section id="contact" ref={sectionRef} className="py-32 bg-[var(--color-surface)] border-t-[6px] border-[var(--color-border)]">
-            <div className="max-w-[1400px] mx-auto px-6">
+            <div className="w-full px-6 md:px-10 lg:px-12">
 
                 <div className="neo-card p-10 md:p-16 lg:p-24 bg-gradient-to-br from-[#FFB37A] via-[#FF7D81] to-[#A270FF] dark:from-[#f97316] dark:via-[#ec4899] dark:to-[#8b5cf6]">
                     <div className="flex flex-col lg:flex-row gap-20">

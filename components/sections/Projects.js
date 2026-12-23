@@ -87,7 +87,7 @@ export default function Projects({ projects }) {
     };
 
     return (
-        <section id="projects" ref={sectionRef} className="py-24 max-w-[1400px] mx-auto px-6 relative z-10 w-full overflow-hidden">
+        <section id="projects" ref={sectionRef} className="py-24 w-full px-6 md:px-10 lg:px-12 relative z-10 overflow-hidden">
             <h2 className="text-5xl md:text-6xl lg:text-7xl font-[var(--font-heading)] font-black mb-16 text-center leading-tight">
                 Things I've <span className="text-[var(--color-primary)] block md:inline">Built.</span>
             </h2>

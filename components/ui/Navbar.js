@@ -93,7 +93,7 @@ export default function Navbar() {
 
     return (
         <nav className="fixed top-0 left-0 w-full z-40 bg-[var(--color-surface)] border-b-4 border-[var(--color-border)] transition-colors duration-300">
-            <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div className="w-full px-6 md:px-10 lg:px-12 h-20 flex items-center justify-between">
                 <div className="text-3xl font-[var(--font-heading)] font-black text-[var(--color-text-primary)] tracking-tighter cursor-pointer" onClick={() => scrollTo("#hero")}>
                     Gautham Ram<span className="text-[var(--color-primary)]">.</span>
                 </div>

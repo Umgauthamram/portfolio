@@ -1,7 +1,7 @@
 export default function Footer() {
     return (
         <footer className="py-12 bg-[var(--color-surface)] border-t-[6px] border-[var(--color-border)] text-center mt-auto">
-            <div className="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="w-full px-6 md:px-10 lg:px-12 flex flex-col md:flex-row justify-between items-center gap-6">
 
                 <div className="text-4xl font-[var(--font-heading)] font-black text-[var(--color-text-primary)] tracking-tighter">
                     Gautham Ram<span className="text-[var(--color-primary)]">.</span>
